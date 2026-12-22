@@ -234,6 +234,52 @@
     background: #F4F3F8;
     color: #71717A;
   }
+  .routine-card.is-paused {
+    opacity: 0.72;
+    background: #FBFBFD;
+  }
+  .routine-switch-wrap {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 0 4px 8px;
+    margin: -4px -2px -4px 0;
+  }
+  .routine-switch {
+    position: relative;
+    width: 46px;
+    height: 27px;
+    border: none;
+    border-radius: 999px;
+    background: #E2E8F0;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .routine-switch::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+  .routine-switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 2px 5px rgba(17, 17, 26, 0.18);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .routine-switch.on {
+    background: #10B981;
+  }
+  .routine-switch.on::after {
+    transform: translateX(19px);
+  }
   .routine-sched {
     display: inline-flex;
     align-items: center;
@@ -2041,18 +2087,23 @@
       box.innerHTML = '<div class="state-card">등록된 예약 루틴이 없습니다. 연결 후 새로고침해 주세요.</div>';
       return;
     }
-    box.innerHTML = routines.map((r, idx) =>
-      '<button type="button" class="routine-card" data-open-routine="' + idx + '">' +
-        '<div class="routine-card-head">' +
-          '<div class="routine-name">' + esc(r.name) + '</div>' +
-          '<span class="routine-pill ' + (r.status === '활성' ? 'on' : 'off') + '">' + esc(r.status) + '</span>' +
-        '</div>' +
-        (r.schedule ? '<div class="routine-sched">' + esc(r.schedule) + '</div>' : '') +
-        (r.description ? '<div class="routine-desc">' + esc(r.description) + '</div>' : '') +
-        (r.note ? '<div class="routine-note-tag">수정 요청: ' + esc(r.note) + '</div>' : '') +
-        (r.updatedAt ? '<div class="routine-updated">최종 수정 ' + esc(r.updatedAt) + '</div>' : '') +
-      '</button>'
-    ).join('');
+    box.innerHTML = routines.map((r, idx) => {
+      const isOn = r.status === '활성';
+      return (
+        '<div role="button" tabindex="0" class="routine-card' + (isOn ? '' : ' is-paused') + '" data-open-routine="' + idx + '">' +
+          '<div class="routine-card-head">' +
+            '<div class="routine-name">' + esc(r.name) + '</div>' +
+            '<div class="routine-switch-wrap">' +
+              '<button type="button" role="switch" aria-checked="' + (isOn ? 'true' : 'false') + '" aria-label="' + esc(r.name) + ' ' + (isOn ? '활성' : '일시중지') + '" class="routine-switch' + (isOn ? ' on' : '') + '" data-toggle-routine="' + idx + '"></button>' +
+            '</div>' +
+          '</div>' +
+          (r.schedule ? '<div class="routine-sched">' + esc(r.schedule) + '</div>' : '') +
+          (r.description ? '<div class="routine-desc">' + esc(r.description) + '</div>' : '') +
+          (r.note ? '<div class="routine-note-tag">수정 요청: ' + esc(r.note) + '</div>' : '') +
+          (r.updatedAt ? '<div class="routine-updated">최종 수정 ' + esc(r.updatedAt) + '</div>' : '') +
+        '</div>'
+      );
+    }).join('');
   }
 
   function renderRoutineStatusPills() {
@@ -2497,7 +2548,43 @@
   });
 
   // Routine list & sheet events
+  async function toggleRoutineStatus(idx) {
+    const r = routines[idx];
+    if (!r) return;
+    const prevStatus = r.status;
+    const nextStatus = prevStatus === '활성' ? '일시중지' : '활성';
+    // Optimistic UI update
+    r.status = nextStatus;
+    renderRoutines();
+    setSync('busy', '상태 변경 중');
+    try {
+      const payload = {
+        rowIndex: r.rowIndex,
+        id: r.id,
+        name: r.name,
+        status: nextStatus,
+        schedule: r.schedule,
+        description: r.description,
+        note: r.note
+      };
+      const d = await callApi('saveRoutine', { routine: payload });
+      applyData(d, nextStatus === '활성' ? '루틴을 켰어요' : '루틴을 일시중지했어요');
+    } catch (err) {
+      // Roll back on failure
+      r.status = prevStatus;
+      renderRoutines();
+      handleErr(err);
+    }
+  }
+
   document.getElementById('routineList').addEventListener('click', e => {
+    const sw = e.target.closest('[data-toggle-routine]');
+    if (sw) {
+      e.stopPropagation();
+      e.preventDefault();
+      toggleRoutineStatus(Number(sw.dataset.toggleRoutine));
+      return;
+    }
     const card = e.target.closest('[data-open-routine]');
     if (!card) return;
     const r = routines[Number(card.dataset.openRoutine)];
