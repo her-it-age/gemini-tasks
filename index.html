@@ -854,6 +854,7 @@
     width: 100%;
     max-width: 480px;
     max-height: 90vh;
+    max-height: 90dvh;
     background: var(--surface);
     border-radius: 28px 28px 0 0;
     display: flex;
@@ -883,6 +884,8 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
+    flex-shrink: 0;
+    border-bottom: 1px solid rgba(236, 235, 242, 0.7);
   }
 
   .sheet-header h3 {
@@ -953,8 +956,10 @@
   }
 
   .sheet-body {
-    padding: 0 20px 24px;
+    padding: 14px 20px calc(24px + env(safe-area-inset-bottom, 0px));
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -1212,13 +1217,51 @@
 
   .field-input, .field-textarea {
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     border: 1px solid var(--line);
     background: #F6F5FA;
     border-radius: 16px;
     padding: 12px 14px;
-    font-size: 14px;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--ink);
     outline: none;
     transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .routine-form-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.8fr;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+  .routine-form-actions .btn-soft,
+  .routine-form-actions .btn-black-full {
+    margin-top: 0;
+    min-height: 48px;
+  }
+  .pill-opt.r-on.active {
+    background: var(--mint-bg);
+    border-color: var(--mint-line);
+    color: var(--mint-ink);
+  }
+  .pill-opt.r-off.active {
+    background: #F1F1F4;
+    border-color: #71717A;
+    color: #3F3F46;
+  }
+  .btn-black-full {
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #FFFFFF;
+    font-size: 14.5px;
+    font-weight: 700;
+    padding: 13px 18px;
+    cursor: pointer;
+    box-sizing: border-box;
   }
 
   .field-input:focus, .field-textarea:focus {
@@ -1596,26 +1639,29 @@
       <input type="hidden" id="rRowIndex">
       <input type="hidden" id="rId">
       <div class="field-group">
-        <label for="rName">루틴명</label>
-        <input type="text" id="rName" required>
+        <label class="field-label" for="rName">루틴명</label>
+        <input type="text" id="rName" class="field-input" required>
       </div>
       <div class="field-group">
-        <label>상태</label>
-        <div class="pill-select-group" id="rStatusPills"></div>
+        <span class="field-label">상태</span>
+        <div class="pill-select-grid" id="rStatusPills"></div>
       </div>
       <div class="field-group">
-        <label for="rSchedule">실행 주기</label>
-        <input type="text" id="rSchedule" placeholder="예: 매일 오전 10:00">
+        <label class="field-label" for="rSchedule">실행 주기</label>
+        <input type="text" id="rSchedule" class="field-input" placeholder="예: 매일 오전 10:00">
       </div>
       <div class="field-group">
-        <label for="rDesc">설명 / 조건</label>
-        <textarea id="rDesc" rows="3" placeholder="루틴 실행 조건과 요약 기준"></textarea>
+        <label class="field-label" for="rDesc">설명 / 조건</label>
+        <textarea id="rDesc" class="field-textarea" rows="3" placeholder="루틴 실행 조건과 요약 기준"></textarea>
       </div>
       <div class="field-group">
-        <label for="rNote">수정 요청 메모</label>
-        <textarea id="rNote" rows="2" placeholder="예: 오전 9시로 변경, 조건 추가 등 (동기화 시 어시스턴트가 반영)"></textarea>
+        <label class="field-label" for="rNote">수정 요청 메모</label>
+        <textarea id="rNote" class="field-textarea" rows="2" placeholder="예: 오전 9시로 변경, 조건 추가 등 (동기화 시 어시스턴트가 반영)"></textarea>
       </div>
-      <button type="submit" class="btn-primary-full">루틴 저장</button>
+      <div class="routine-form-actions">
+        <button type="button" class="btn-soft" id="btnCancelRoutine">취소</button>
+        <button type="submit" class="btn-black-full">루틴 저장</button>
+      </div>
     </form>
   </div>
 </div>
@@ -1635,13 +1681,13 @@
         입력한 정보는 <strong>이 기기 브라우저(localStorage)에만 저장</strong>되며 GitHub 저장소에는 절대 업로드되지 않습니다.
       </div>
       <div class="field-group">
-        <label for="cfgApiUrl">Apps Script 웹 앱 URL</label>
-        <input type="url" id="cfgApiUrl" placeholder="https://script.google.com/macros/s/.../exec" required>
+        <label class="field-label" for="cfgApiUrl">Apps Script 웹 앱 URL</label>
+        <input type="url" id="cfgApiUrl" class="field-input" placeholder="https://script.google.com/macros/s/.../exec" required>
       </div>
       <div class="field-group">
-        <label for="cfgApiToken">API Token</label>
+        <label class="field-label" for="cfgApiToken">API Token</label>
         <div class="token-input-wrap">
-          <input type="password" id="cfgApiToken" placeholder="스크립트 속성에 설정한 API_TOKEN" required>
+          <input type="password" id="cfgApiToken" class="field-input" placeholder="스크립트 속성에 설정한 API_TOKEN" required>
           <button type="button" class="token-toggle-btn" id="btnToggleToken">보기</button>
         </div>
       </div>
@@ -1654,7 +1700,7 @@
       </div>
       <div class="detail-actions" style="margin-top:16px;">
         <button type="button" class="btn-soft danger" id="btnClearCfg">연결 초기화</button>
-        <button type="submit" class="btn-primary-full" id="btnSaveCfg" style="margin-top:0;">저장 후 연결</button>
+        <button type="submit" class="btn-black-full" id="btnSaveCfg" style="margin-top:0;">저장 후 연결</button>
       </div>
     </form>
   </div>
@@ -2011,7 +2057,7 @@
 
   function renderRoutineStatusPills() {
     document.getElementById('rStatusPills').innerHTML = ['활성', '일시중지'].map(st =>
-      '<button type="button" class="pill-opt' + (rFormStatus === st ? ' active' : '') + '" data-r-status="' + st + '">' + st + '</button>'
+      '<button type="button" class="pill-opt ' + (st === '활성' ? 'r-on' : 'r-off') + (rFormStatus === st ? ' active' : '') + '" data-r-status="' + st + '">' + st + '</button>'
     ).join('');
   }
 
@@ -2458,6 +2504,7 @@
     if (r) openRoutineSheet(r);
   });
   document.getElementById('btnCloseRoutine').addEventListener('click', () => closeSheet('routineSheet'));
+  document.getElementById('btnCancelRoutine').addEventListener('click', () => closeSheet('routineSheet'));
   document.getElementById('routineSheet').addEventListener('click', e => {
     if (e.target.id === 'routineSheet') closeSheet('routineSheet');
   });
