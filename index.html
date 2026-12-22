@@ -97,8 +97,8 @@
       radial-gradient(circle at 0% 0%, rgba(239, 234, 252, 0.72) 0%, transparent 38%),
       radial-gradient(circle at 100% 4%, rgba(253, 239, 230, 0.72) 0%, transparent 34%),
       var(--shell-bg);
-    padding: 20px 18px 112px;
-    overflow-x: hidden;
+    padding: 0 18px 112px;
+    overflow-x: clip;
   }
 
   @media (min-width: 520px) {
@@ -111,16 +111,159 @@
       border-radius: 32px;
       box-shadow: var(--shadow-shell);
       border: 1px solid rgba(255, 255, 255, 0.9);
-      padding: 24px 20px 112px;
+      padding: 0 20px 112px;
     }
   }
 
-  /* Header */
+  /* Header (sticky on home, list, routines) */
   .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 2px 18px;
+    margin: 0 -18px 14px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 14px;
+    background: rgba(250, 249, 252, 0.86);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(236, 235, 242, 0.75);
+  }
+  @media (min-width: 520px) {
+    .app-header {
+      margin: 0 -20px 16px;
+      padding: 18px 20px 14px;
+      border-radius: 32px 32px 0 0;
+    }
+  }
+  .search-sticky {
+    position: sticky;
+    top: var(--header-h, 74px);
+    z-index: 30;
+    margin: -14px -18px 0;
+    padding: 10px 18px 12px;
+    background: rgba(250, 249, 252, 0.90);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(236, 235, 242, 0.55);
+  }
+  @media (min-width: 520px) {
+    .search-sticky {
+      margin: -16px -20px 0;
+      padding: 10px 20px 12px;
+    }
+  }
+  /* Cleaner sparkline-free pastel KPI tile spacing */
+  .pastel-tile .tile-top {
+    margin-bottom: 14px;
+  }
+  .pastel-tile .tile-num {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  /* Routine view & cards */
+  .routine-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .routine-summary {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mute);
+  }
+  .sheet-link-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--shadow-card);
+  }
+  .routine-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 15px 16px;
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+    text-align: left;
+    width: 100%;
+    display: block;
+  }
+  .routine-card:active {
+    transform: scale(0.985);
+  }
+  .routine-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .routine-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .routine-pill {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .routine-pill.on {
+    background: #E6F6EE;
+    color: #0F7648;
+  }
+  .routine-pill.off {
+    background: #F4F3F8;
+    color: #71717A;
+  }
+  .routine-sched {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #43289A;
+    background: #EFEAFC;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .routine-desc {
+    font-size: 12.8px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .routine-note-tag {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #9A4112;
+    background: #FDEFE6;
+    border-radius: 10px;
+    padding: 7px 10px;
+  }
+  .routine-updated {
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--mute);
   }
 
   .app-header h1 {
@@ -1293,13 +1436,27 @@
 
     <!-- LIST VIEW -->
     <main class="view-pane" id="viewList">
-      <div class="search-pill">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="searchInput" placeholder="주제, 내용, 다음 단계 검색">
+      <div class="search-sticky">
+        <div class="search-pill">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="주제, 내용, 다음 단계 검색">
+        </div>
       </div>
       <div class="h-scroll" id="statusPills"></div>
       <div class="h-scroll" id="categoryPills"></div>
       <div class="card-stack" id="fullList"></div>
+    </main>
+
+    <!-- ROUTINES VIEW -->
+    <main class="view-pane" id="viewRoutines">
+      <div class="routine-top-bar">
+        <span class="routine-summary" id="routineSummary">예약 루틴 0건</span>
+        <a class="sheet-link-chip" id="routineSheetLink" href="https://docs.google.com/spreadsheets/d/1_cwuei6K2-imT-0EwfJDLMC1oSgZqbEAybJO11ji_MA/edit" target="_blank" rel="noopener noreferrer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>시트 열기</span>
+        </a>
+      </div>
+      <div class="card-stack" id="routineList"></div>
     </main>
   </div>
 </div>
@@ -1318,10 +1475,10 @@
     <button type="button" class="nav-add-btn" id="btnNavAdd" aria-label="새 주제 추가">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </button>
-    <a class="nav-item" id="navSheetLink" href="https://docs.google.com/spreadsheets/d/1_cwuei6K2-imT-0EwfJDLMC1oSgZqbEAybJO11ji_MA/edit" target="_blank" rel="noopener noreferrer">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-      <span>시트</span>
-    </a>
+    <button type="button" class="nav-item" data-nav="routines">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      <span>루틴</span>
+    </button>
     <button type="button" class="nav-item" id="btnNavRefresh">
       <svg id="refreshIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
       <span>새로고침</span>
@@ -1425,6 +1582,44 @@
   </div>
 </div>
 
+<!-- Routine Edit Bottom Sheet -->
+<div class="sheet-backdrop" id="routineSheet" role="dialog" aria-modal="true">
+  <div class="sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="routineSheetTitle">루틴 편집</h3>
+      <button type="button" class="icon-close-btn" id="btnCloseRoutine" aria-label="닫기">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form class="sheet-body" id="routineForm">
+      <input type="hidden" id="rRowIndex">
+      <input type="hidden" id="rId">
+      <div class="field-group">
+        <label for="rName">루틴명</label>
+        <input type="text" id="rName" required>
+      </div>
+      <div class="field-group">
+        <label>상태</label>
+        <div class="pill-select-group" id="rStatusPills"></div>
+      </div>
+      <div class="field-group">
+        <label for="rSchedule">실행 주기</label>
+        <input type="text" id="rSchedule" placeholder="예: 매일 오전 10:00">
+      </div>
+      <div class="field-group">
+        <label for="rDesc">설명 / 조건</label>
+        <textarea id="rDesc" rows="3" placeholder="루틴 실행 조건과 요약 기준"></textarea>
+      </div>
+      <div class="field-group">
+        <label for="rNote">수정 요청 메모</label>
+        <textarea id="rNote" rows="2" placeholder="예: 오전 9시로 변경, 조건 추가 등 (동기화 시 어시스턴트가 반영)"></textarea>
+      </div>
+      <button type="submit" class="btn-primary-full">루틴 저장</button>
+    </form>
+  </div>
+</div>
+
 <!-- API Settings Bottom Sheet -->
 <div class="sheet-backdrop" id="settingsSheet" role="dialog" aria-modal="true">
   <div class="sheet-panel">
@@ -1451,6 +1646,12 @@
         </div>
       </div>
       <div class="cfg-status-line" id="cfgStatusLine"></div>
+      <div style="margin-top:10px;">
+        <a class="sheet-link-chip" id="navSheetLink" href="https://docs.google.com/spreadsheets/d/1_cwuei6K2-imT-0EwfJDLMC1oSgZqbEAybJO11ji_MA/edit" target="_blank" rel="noopener noreferrer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>구글 시트 바로 열기</span>
+        </a>
+      </div>
       <div class="detail-actions" style="margin-top:16px;">
         <button type="button" class="btn-soft danger" id="btnClearCfg">연결 초기화</button>
         <button type="submit" class="btn-primary-full" id="btnSaveCfg" style="margin-top:0;">저장 후 연결</button>
@@ -1472,6 +1673,9 @@
 
   // App state
   let topics = [];
+  let routines = [];
+  let rFormStatus = '활성';
+  let syncedAtStr = '';
   let todayStr = new Date().toISOString().slice(0, 10);
   let activeView = 'home';
   let filterStatus = '전체';
@@ -1620,14 +1824,35 @@
     return json.data;
   }
 
+  function formatNowKst() {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date());
+      const m = {};
+      parts.forEach(p => { m[p.type] = p.value; });
+      return m.year + '-' + m.month + '-' + m.day + ' ' + (m.hour === '24' ? '00' : m.hour) + ':' + m.minute;
+    } catch (e) {
+      return todayStr;
+    }
+  }
+
   function applyData(data, toastMsg) {
     topics = Array.isArray(data.topics) ? data.topics : [];
+    if (Array.isArray(data.routines)) routines = data.routines;
     todayStr = data.today || todayStr;
+    syncedAtStr = data.syncedAt || data.updatedAt || formatNowKst();
     if (data.spreadsheetUrl) {
-      document.getElementById('navSheetLink').href = data.spreadsheetUrl;
+      const s1 = document.getElementById('navSheetLink');
+      const s2 = document.getElementById('routineSheetLink');
+      if (s1) s1.href = data.spreadsheetUrl;
+      if (s2) s2.href = data.spreadsheetUrl;
     }
-    document.getElementById('pageSub').textContent = todayStr + ' 기준';
-    setSync('ok', '실시간 연동');
+    document.getElementById('pageSub').textContent = syncedAtStr + ' 기준';
+    const isReqPending = data.syncStatus && data.syncStatus.state === '동기화 요청';
+    setSync(isReqPending ? 'busy' : 'ok', isReqPending ? '동기화 중' : '동기화됨');
     renderAll();
     if (selectedRow !== null && document.getElementById('detailSheet').classList.contains('open')) {
       const still = topics.find(t => t.rowIndex === selectedRow);
@@ -1678,18 +1903,15 @@
 
   function renderPastelTiles(c) {
     const tiles = [
-      { status: '미해결 / 진행중', label: '진행중', cls: 'lavender', stroke: '#6D4AFF', d: 'M2 16 C10 16, 12 4, 20 12 C28 20, 32 6, 46 8' },
-      { status: '대기중',         label: '대기중', cls: 'peach',    stroke: '#EA580C', d: 'M2 14 C12 6, 18 18, 28 10 C36 4, 40 16, 46 12' },
-      { status: '상시 운영',       label: '상시 운영', cls: 'sky',    stroke: '#0284C7', d: 'M2 12 C12 18, 18 6, 26 12 C34 18, 38 6, 46 9' },
-      { status: '완료',           label: '완료', cls: 'mint',       stroke: '#059669', d: 'M2 18 C12 14, 18 16, 28 9 C35 4, 40 8, 46 4' }
+      { status: '미해결 / 진행중', label: '진행중', cls: 'lavender' },
+      { status: '대기중',         label: '대기중', cls: 'peach' },
+      { status: '상시 운영',       label: '상시 운영', cls: 'sky' },
+      { status: '완료',           label: '완료', cls: 'mint' }
     ];
     document.getElementById('pastelGrid').innerHTML = tiles.map(t =>
       '<button type="button" class="pastel-tile ' + t.cls + '" data-jump-status="' + esc(t.status) + '">' +
         '<div class="tile-top">' +
           '<span class="tile-num">' + c[t.status] + '</span>' +
-          '<svg class="spark" viewBox="0 0 48 22" fill="none">' +
-            '<path d="' + t.d + '" stroke="' + t.stroke + '" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '</svg>' +
         '</div>' +
         '<div class="tile-bottom">' +
           '<span>' + esc(t.label) + '</span>' +
@@ -1765,6 +1987,54 @@
     box.innerHTML = list.map(cardHtml).join('');
   }
 
+  function renderRoutines() {
+    const activeCnt = routines.filter(r => r.status === '활성').length;
+    document.getElementById('routineSummary').textContent = '활성 ' + activeCnt + ' / 전체 ' + routines.length + '건';
+    const box = document.getElementById('routineList');
+    if (routines.length === 0) {
+      box.innerHTML = '<div class="state-card">등록된 예약 루틴이 없습니다. 연결 후 새로고침해 주세요.</div>';
+      return;
+    }
+    box.innerHTML = routines.map((r, idx) =>
+      '<button type="button" class="routine-card" data-open-routine="' + idx + '">' +
+        '<div class="routine-card-head">' +
+          '<div class="routine-name">' + esc(r.name) + '</div>' +
+          '<span class="routine-pill ' + (r.status === '활성' ? 'on' : 'off') + '">' + esc(r.status) + '</span>' +
+        '</div>' +
+        (r.schedule ? '<div class="routine-sched">' + esc(r.schedule) + '</div>' : '') +
+        (r.description ? '<div class="routine-desc">' + esc(r.description) + '</div>' : '') +
+        (r.note ? '<div class="routine-note-tag">수정 요청: ' + esc(r.note) + '</div>' : '') +
+        (r.updatedAt ? '<div class="routine-updated">최종 수정 ' + esc(r.updatedAt) + '</div>' : '') +
+      '</button>'
+    ).join('');
+  }
+
+  function renderRoutineStatusPills() {
+    document.getElementById('rStatusPills').innerHTML = ['활성', '일시중지'].map(st =>
+      '<button type="button" class="pill-opt' + (rFormStatus === st ? ' active' : '') + '" data-r-status="' + st + '">' + st + '</button>'
+    ).join('');
+  }
+
+  function openRoutineSheet(r) {
+    document.getElementById('routineSheetTitle').textContent = r ? '루틴 편집' : '새 루틴';
+    document.getElementById('rRowIndex').value = r ? r.rowIndex : '';
+    document.getElementById('rId').value = r ? r.id : '';
+    document.getElementById('rName').value = r ? r.name : '';
+    document.getElementById('rSchedule').value = r ? r.schedule : '';
+    document.getElementById('rDesc').value = r ? r.description : '';
+    document.getElementById('rNote').value = r ? r.note : '';
+    rFormStatus = r ? r.status : '활성';
+    renderRoutineStatusPills();
+    openSheet('routineSheet');
+  }
+
+  function updateStickyHeaderHeight() {
+    const hdr = document.querySelector('.app-header');
+    if (hdr) {
+      document.documentElement.style.setProperty('--header-h', Math.round(hdr.getBoundingClientRect().height) + 'px');
+    }
+  }
+
   function renderAll() {
     const c = counts();
     renderHero(c);
@@ -1772,16 +2042,21 @@
     renderHomeList();
     renderListControls(c);
     renderFullList();
+    renderRoutines();
+    updateStickyHeaderHeight();
   }
 
   function switchView(v) {
     activeView = v;
     document.getElementById('viewHome').classList.toggle('active', v === 'home');
     document.getElementById('viewList').classList.toggle('active', v === 'list');
-    document.getElementById('pageTitle').textContent = v === 'home' ? '대시보드' : '전체 목록';
+    document.getElementById('viewRoutines').classList.toggle('active', v === 'routines');
+    const titleMap = { home: 'Gemini Tasks', list: '전체 목록', routines: '예약 루틴' };
+    document.getElementById('pageTitle').textContent = titleMap[v] || 'Gemini Tasks';
     document.querySelectorAll('.nav-item[data-nav]').forEach(el => {
       el.classList.toggle('active', el.dataset.nav === v);
     });
+    updateStickyHeaderHeight();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1959,7 +2234,35 @@
     btn.addEventListener('click', () => switchView(btn.dataset.nav));
   });
   document.getElementById('btnNavAdd').addEventListener('click', () => openForm(null));
-  document.getElementById('btnNavRefresh').addEventListener('click', () => loadData(true));
+  async function callSaveRoutine(payload) {
+    setSync('busy', '루틴 저장 중');
+    try {
+      const d = await callApi('saveRoutine', { routine: payload });
+      applyData(d, '루틴을 저장했어요');
+    } catch (err) {
+      handleErr(err);
+    }
+  }
+
+  function triggerManualSync() {
+    if (!hasCfg()) {
+      openSettingsSheet('API URL과 Token을 먼저 입력해 주세요.', false);
+      return;
+    }
+    setSync('busy', '동기화 중');
+    showToast('동기화 요청을 보냈어요');
+    // Non-blocking: fire requestSync & getDashboardData in parallel without freezing UI
+    callApi('requestSync', {}).catch(() => {});
+    callApi('getDashboardData', {})
+      .then(data => {
+        applyData(data, '');
+      })
+      .catch(err => {
+        handleErr(err);
+      });
+  }
+
+  document.getElementById('btnNavRefresh').addEventListener('click', triggerManualSync);
   document.getElementById('btnHomeSeeAll').addEventListener('click', () => {
     filterStatus = '전체';
     filterCategory = '전체';
@@ -2146,6 +2449,42 @@
     renderUnconfiguredHome();
     showToast('연결 정보를 초기화했어요');
   });
+
+  // Routine list & sheet events
+  document.getElementById('routineList').addEventListener('click', e => {
+    const card = e.target.closest('[data-open-routine]');
+    if (!card) return;
+    const r = routines[Number(card.dataset.openRoutine)];
+    if (r) openRoutineSheet(r);
+  });
+  document.getElementById('btnCloseRoutine').addEventListener('click', () => closeSheet('routineSheet'));
+  document.getElementById('routineSheet').addEventListener('click', e => {
+    if (e.target.id === 'routineSheet') closeSheet('routineSheet');
+  });
+  document.getElementById('rStatusPills').addEventListener('click', e => {
+    const b = e.target.closest('[data-r-status]');
+    if (!b) return;
+    rFormStatus = b.dataset.rStatus;
+    renderRoutineStatusPills();
+  });
+  document.getElementById('routineForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('rName').value.trim();
+    if (!name) { showToast('루틴명을 입력해 주세요', true); return; }
+    const payload = {
+      rowIndex: document.getElementById('rRowIndex').value,
+      id: document.getElementById('rId').value,
+      name: name,
+      status: rFormStatus,
+      schedule: document.getElementById('rSchedule').value.trim(),
+      description: document.getElementById('rDesc').value.trim(),
+      note: document.getElementById('rNote').value.trim()
+    };
+    closeSheet('routineSheet');
+    callSaveRoutine(payload);
+  });
+  window.addEventListener('resize', updateStickyHeaderHeight);
+  updateStickyHeaderHeight();
 
   loadData(false);
 })();
